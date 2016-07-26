@@ -78,6 +78,10 @@ library(scales)
 
 df = read.csv('publications_per_country.csv')
 
+scientific_10 <- function(x) {
+  parse(text=gsub("e", " %*% 10^", scientific_format()(x)))
+}
+
 pdf('medline_number_publications.pdf', width=6, height=8)
 ggplot(df, aes(x = n_publications, y = reorder(country, n_publications))) + 
   geom_point() +
