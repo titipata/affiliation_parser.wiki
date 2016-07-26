@@ -23,7 +23,7 @@ Output is as follows
 
 ## Example with PySpark
 
-Here is an example to use `parse_affil` with PySpark
+Here is an example to use `parse_affil` with PySpark. I parsed MEDLINE article details using [pubmed_parser](https://github.com/titipata/pubmed_parser) and save table to `medline_lastview.parquet`.
 
 ```python
 from affiliation_parser import parse_affil
