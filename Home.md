@@ -94,7 +94,7 @@ ggplot(df, aes(x = n_publications, y = reorder(country, n_publications))) +
 dev.off()
 ```
 
-<img src="figures/medline_number_publications.png" width="400">
+<img src="https://github.com/titipata/affiliation_parser/blob/master/figures/medline_number_publications.png" width="400">
 
 **Number of publications over time for selected countries**
 
