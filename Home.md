@@ -136,4 +136,4 @@ ggplot(df, aes(x = year, y = n_publications, color = reorder(country, -n_publica
         axis.line.y = element_line(color="black", size = 0.5))
 ```
 
-<img src="https://github.com/titipata/affiliation_parser/blob/master/figures/medline_number_publications_year.png" width="400">
+<img src="https://github.com/titipata/affiliation_parser/blob/master/figures/medline_number_publications_year.png" width="800">
