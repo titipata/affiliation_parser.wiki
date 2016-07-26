@@ -85,6 +85,7 @@ ggplot(df, aes(x = n_publications, y = reorder(country, n_publications))) +
   ylab('') +
   xlab('Number of Publications') +
   theme_classic() +
-  theme(axis.line.x = element_line(color="black", size = 0.5), axis.line.y = element_line(color="black", size = 0.5))
+  theme(axis.line.x = element_line(color="black", size = 0.5), 
+        axis.line.y = element_line(color="black", size = 0.5))
 dev.off()
 ```
