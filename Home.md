@@ -49,3 +49,42 @@ parse_affil_select = parse_affil.select('pmid', 'affiliation',
 
 parse_affil_select.saveAsParquetFile('medline_parsed_affiliation.parquet')
 ```
+
+## Summarize number of publications per country
+
+Here, I put plot number of publications per country.
+
+```python
+df = sqlContext.read.parquet('medline_parsed_affiliation.parquet')
+df.registerTempTable('df_country')
+
+count_country = sqlContext.sql("""
+select count(distinct pmid), count(if(full_text = '', NULL, 1)), country 
+from df_country 
+group by country 
+order by count(*) desc
+""")
+
+count_country_df = count_country.toPandas()
+count_country_df.to_csv('publications_per_country.csv', index=False)
+```
+
+We can then produce the plot using `ggplot2` as follows
+
+```R
+library(ggplot2)
+library(ggthemes)
+library(scales)
+
+df = read.csv('publications_per_country.csv')
+
+pdf('medline_number_publications.pdf', width=6, height=8)
+ggplot(df, aes(x = n_publications, y = reorder(country, n_publications))) + 
+  geom_point() +
+  scale_x_log10(label=scientific_10, breaks=c(100, 1000, 10000, 100000, 1000000)) +
+  ylab('') +
+  xlab('Number of Publications') +
+  theme_classic() +
+  theme(axis.line.x = element_line(color="black", size = 0.5), axis.line.y = element_line(color="black", size = 0.5))
+dev.off()
+```
