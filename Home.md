@@ -93,3 +93,43 @@ ggplot(df, aes(x = n_publications, y = reorder(country, n_publications))) +
         axis.line.y = element_line(color="black", size = 0.5))
 dev.off()
 ```
+
+Number of publications over time
+
+```
+df = sqlContext.read.parquet('medline_parsed_affiliation.parquet')
+df_sel = df.selectExpr('cast(year as int) year', 'pmid', 'country')
+df_sel.registerTempTable('df_country')
+
+count_country = sqlContext.sql("""
+select count(distinct pmid) as n_publications, country, year 
+from df_country 
+group by country, year 
+order by count(*) desc
+""")
+count_country_df = count_country.toPandas()
+count_country_df.to_csv('publications_per_country_year.csv', index=False)
+```
+
+```R
+countries <- c('united states of america', 'japan', 'germany', 
+               'united kingdom', 'china', 'france', 'italy', 'canada', 'australia', 
+               'spain', 'netherlands', 'korea', 'sweden')
+
+df = read.csv('publications_per_country.csv')
+df = na.exclude(df[df$year >= 1987 & df$year < 2016 & df$country %in% countries, ])
+
+pdf('medline_number_publications_year.pdf', width=9, height=5)
+
+ggplot(df, aes(x = year, y = n_publications, color = reorder(country, -n_publications))) + 
+  geom_line(size=1.1) + 
+  scale_y_log10(label=scientific_10, breaks=c(100, 1000, 10000, 100000)) + 
+  theme_minimal() +
+  xlab('Year') +
+  ylab('Number of Publications') +
+  # scale_colour_hue(name = 'Country', palette = "Greens" ) + 
+  # scale_colour_hue(l=70, c=30, name = 'Country') +
+  scale_colour_hue(name = 'Country', h=c(0, 270)) + 
+  theme(axis.line.x = element_line(color="black", size = 0.5), 
+        axis.line.y = element_line(color="black", size = 0.5))
+```
