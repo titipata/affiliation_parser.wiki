@@ -98,7 +98,7 @@ dev.off()
 
 **Number of publications over time for selected countries**
 
-```
+```python
 df = sqlContext.read.parquet('medline_parsed_affiliation.parquet')
 df_sel = df.selectExpr('cast(year as int) year', 'pmid', 'country')
 df_sel.registerTempTable('df_country')
@@ -135,3 +135,5 @@ ggplot(df, aes(x = year, y = n_publications, color = reorder(country, -n_publica
   theme(axis.line.x = element_line(color="black", size = 0.5), 
         axis.line.y = element_line(color="black", size = 0.5))
 ```
+
+<img src="https://github.com/titipata/affiliation_parser/blob/master/figures/medline_number_publications_year.png" width="400">
