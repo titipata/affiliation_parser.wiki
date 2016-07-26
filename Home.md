@@ -94,7 +94,9 @@ ggplot(df, aes(x = n_publications, y = reorder(country, n_publications))) +
 dev.off()
 ```
 
-Number of publications over time
+<img src="figures/medline_number_publications.png" width="400">
+
+**Number of publications over time for selected countries**
 
 ```
 df = sqlContext.read.parquet('medline_parsed_affiliation.parquet')
