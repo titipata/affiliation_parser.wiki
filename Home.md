@@ -4,14 +4,14 @@ This page is for documentation. I will put examples to run the library here.
 
 ## Example
 
-```
+```python
 from affiliation_parser import parse_affil
 parse_affil("Department of Health Science, Kochi Women's University, Kochi 780-8515, Japan. watanabe@cc.kochi-wu.ac.jp")
 ```
 
 Output is as follows
 
-```
+```python
 {'full_text': "Department of Health Science, Kochi Women's University, Kochi , Japan. ",
  'department': 'Department of Health Science',
  'institution': "Kochi Women's University",
