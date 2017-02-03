@@ -23,32 +23,32 @@ Output is as follows
 
 ## Example with PySpark
 
-Here is an example to use `parse_affil` with PySpark. I parsed MEDLINE article details using [pubmed_parser](https://github.com/titipata/pubmed_parser) and save table to `medline_lastview.parquet`.
+Here is an example to use `parse_affil` with PySpark 2.1. I parsed MEDLINE article details using [pubmed_parser](https://github.com/titipata/pubmed_parser) and save table to `medline_lastview.parquet`.
 
 ```python
 from affiliation_parser import parse_affil
 from pyspark.sql import types
-df = sqlContext.read.parquet('medline_lastview.parquet')
-df_affil = df[['pmid', 'affiliation']]
-df_affil.registerTempTable('affiliation_table')
+medline_df = sqlContext.read.parquet('medline_lastview.parquet')
 
 # define user defined function
 from pyspark.sql.functions import udf
-from pyspark.sql.types import StringType
-udf_parse_affil = udf.register("parse_affil", StringType())
+from pyspark.sql.types import *
 
-parse_affil = spark.sql("""
-select *, parse_affil(affiliation) as affil
-from affiliation_table
-""")
-
-parse_affil_select = parse_affil.select('pmid', 'affiliation',
-                     parse_affil.affil.full_text.alias('full_text'),
-                     parse_affil.affil.institution.alias('institution'),
-                     parse_affil.affil.location.alias('location'),
-                     parse_affil.affil.country.alias('country'))
-
-parse_affil_select.write.parquet('medline_parsed_affiliation.parquet')
+schema = StructType([
+    StructField("full_text", StringType(), False),
+    StructField("department", StringType(), False), 
+    StructField("institution", StringType(), False),
+    StructField("location", StringType(), False),
+    StructField("country", StringType(), False),
+    StructField("zipcode", StringType(), False),
+    StructField("email", StringType(), False)
+])
+udf_parse_affil = udf(parse_affil, schema)
+medline_parsed_affil = medline_df.select('*', udf_parse_affil("affiliation").alias("affil_parsed"))
+medline_parsed_affil = medline_parsed_affil.select("*" , "affil_parsed.full_text", "affil_parsed.department", 
+                                                   "affil_parsed.institution", "affil_parsed.location", 
+                                                   "affil_parsed.country", "affil_parsed.zipcode", "affil_parsed.email")
+medline_parsed_affil.write.parquet('medline_parsed_affiliation.parquet')
 ```
 
 ## Summarize number of publications per country
