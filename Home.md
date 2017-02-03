@@ -27,12 +27,10 @@ Here is an example to use `parse_affil` with PySpark 2.1. I parsed MEDLINE artic
 
 ```python
 from affiliation_parser import parse_affil
-from pyspark.sql import types
-medline_df = sqlContext.read.parquet('medline_lastview.parquet')
-
-# define user defined function
 from pyspark.sql.functions import udf
 from pyspark.sql.types import *
+
+medline_df = sqlContext.read.parquet('medline_lastview.parquet')
 
 schema = StructType([
     StructField("full_text", StringType(), False),
@@ -44,6 +42,7 @@ schema = StructType([
     StructField("email", StringType(), False)
 ])
 udf_parse_affil = udf(parse_affil, schema)
+
 medline_parsed_affil = medline_df.select('*', udf_parse_affil("affiliation").alias("affil_parsed"))
 medline_parsed_affil = medline_parsed_affil.select("*" , "affil_parsed.full_text", "affil_parsed.department", 
                                                    "affil_parsed.institution", "affil_parsed.location", 
