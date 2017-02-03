@@ -50,6 +50,8 @@ medline_parsed_affil = medline_parsed_affil.select("*" , "affil_parsed.full_text
 medline_parsed_affil.write.parquet('medline_parsed_affiliation.parquet')
 ```
 
+See more `udf` with multiple output [here](http://stackoverflow.com/questions/35322764/apache-spark-assign-the-result-of-udf-to-multiple-dataframe-columns)
+
 ## Summarize number of publications per country
 
 Here, I put plot number of publications per country.
