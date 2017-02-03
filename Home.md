@@ -30,7 +30,8 @@ from affiliation_parser import parse_affil
 from pyspark.sql.functions import udf
 from pyspark.sql.types import *
 
-medline_df = sqlContext.read.parquet('medline_lastview.parquet')
+# here we change column name to `country_medline` so that it doesn't match with `country` output from `parse_affil`
+medline_df = sqlContext.read.parquet('medline_lastview.parquet').withColumnRenamed('country', 'country_medline')
 
 schema = StructType([
     StructField("full_text", StringType(), False),
@@ -54,7 +55,7 @@ See more `udf` with multiple output [here](http://stackoverflow.com/questions/35
 
 ## Summarize number of publications per country
 
-Here, I put plot number of publications per country.
+Here we can plot total number of publications per country.
 
 ```python
 df = spark.read.parquet('medline_parsed_affiliation.parquet')
@@ -71,7 +72,7 @@ count_country_df = count_country.toPandas()
 count_country_df.to_csv('publications_per_country.csv', index=False)
 ```
 
-We can then produce the plot using `ggplot2` as follows
+We can then produce the plot using `ggplot2` in `R` as follows
 
 ```R
 library(ggplot2)
@@ -100,6 +101,9 @@ dev.off()
 
 **Number of publications over time for selected countries**
 
+We can also see the trend number of publications per country per year. As you can see, China and Korea have 
+produced much more publications per year since 1980!
+
 ```python
 df = spark.read.parquet('medline_parsed_affiliation.parquet')
 df_sel = df.selectExpr('cast(year as int) year', 'pmid', 'country')
@@ -114,6 +118,8 @@ order by count(*) desc
 count_country_df = count_country.toPandas()
 count_country_df.to_csv('publications_per_country_year.csv', index=False)
 ```
+
+After exporting dataframe to csv file, we can use `ggplot2` to plot it.
 
 ```R
 countries <- c('united states of america', 'japan', 'germany', 
