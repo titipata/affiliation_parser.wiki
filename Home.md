@@ -33,10 +33,11 @@ df_affil = df[['pmid', 'affiliation']]
 df_affil.registerTempTable('affiliation_table')
 
 # define user defined function
-sqlContext.udf.register("parse_affil", parse_affil, 
-                        returnType=types.MapType(keyType=types.StringType(), valueType=types.StringType()))
+from pyspark.sql.functions import udf
+from pyspark.sql.types import StringType
+udf_parse_affil = udf.register("parse_affil", StringType())
 
-parse_affil = sqlContext.sql("""
+parse_affil = spark.sql("""
 select *, parse_affil(affiliation) as affil
 from affiliation_table
 """)
@@ -47,7 +48,7 @@ parse_affil_select = parse_affil.select('pmid', 'affiliation',
                      parse_affil.affil.location.alias('location'),
                      parse_affil.affil.country.alias('country'))
 
-parse_affil_select.saveAsParquetFile('medline_parsed_affiliation.parquet')
+parse_affil_select.write.parquet('medline_parsed_affiliation.parquet')
 ```
 
 ## Summarize number of publications per country
@@ -55,10 +56,10 @@ parse_affil_select.saveAsParquetFile('medline_parsed_affiliation.parquet')
 Here, I put plot number of publications per country.
 
 ```python
-df = sqlContext.read.parquet('medline_parsed_affiliation.parquet')
+df = spark.read.parquet('medline_parsed_affiliation.parquet')
 df.registerTempTable('df_country')
 
-count_country = sqlContext.sql("""
+count_country = spark.sql("""
 select count(distinct pmid), count(if(full_text = '', NULL, 1)), country 
 from df_country 
 group by country 
@@ -99,7 +100,7 @@ dev.off()
 **Number of publications over time for selected countries**
 
 ```python
-df = sqlContext.read.parquet('medline_parsed_affiliation.parquet')
+df = spark.read.parquet('medline_parsed_affiliation.parquet')
 df_sel = df.selectExpr('cast(year as int) year', 'pmid', 'country')
 df_sel.registerTempTable('df_country')
 
